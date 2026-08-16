@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberSafe System</title>
+<style>
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body {
+    margin: 0;
+    background: #0f172a;
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.hidden { display: none !important; }
+
+.auth-container {
+    background: #1e293b;
+    padding: 32px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    width: 100%;
+    max-width: 420px;
+    border: 1px solid #334155;
+}
+.auth-title {
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 22px;
+    color: #38bdf8;
+}
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; margin-bottom: 6px; font-size: 13px; color: #94a3b8; }
+.form-group input {
+    width: 100%;
+    padding: 11px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: white;
+    outline: none;
+    font-size: 14px;
+}
+.form-group input:focus { border-color: #38bdf8; }
+.btn-login, .btn-register {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 4px;
+}
+.btn-login { background: #0284c7; color: white; }
+.btn-login:hover { background: #0369a1; }
+.btn-register { background: #8b5cf6; color: white; }
+.btn-register:hover { background: #7c3aed; }
+.btn-switch {
+    background: transparent;
+    border: 1px solid #475569;
+    color: #94a3b8;
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 12px;
+    cursor: pointer;
+    font-size: 13px;
+}
+.btn-switch:hover { border-color: #38bdf8; color: #38bdf8; }
+.error-msg { color: #f87171; font-size: 13px; text-align: center; margin-top: 10px; }
+.success-msg { color: #4ade80; font-size: 13px; text-align: center; margin-top: 10px; }
+
+.role-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+.role-card {
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #0f172a;
+}
+.role-card:hover { border-color: #64748b; }
+.role-card.selected {
+    border-color: #38bdf8;
+    background: #0c4a6e;
+}
+.role-card .icon { font-size: 28px; margin-bottom: 6px; }
+.role-card .label { font-size: 13px; font-weight: bold; }
+.role-card .desc { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+
+.app-container {
+    width: 95vw;
+    max-width: 1000px;
+    height: 92vh;
+    background: #1e293b;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #334155;
+}
+header {
+    background: #0f172a;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #334155;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.user-badge {
+    background: #334155;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #38bdf8;
+    font-weight: bold;
+}
+.btn-logout {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+}
+.user-selector, .persona-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #1e293b;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+}
+.user-selector label, .persona-selector label { font-size: 13px; color: #94a3b8; white-space: nowrap; }
+.user-selector select, .persona-selector select {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    min-width: 140px;
+    outline: none;
+}
+.chat-viewport {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    overflow: hidden;
+}
+.messages-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 8px;
+    margin-bottom: 12px;
+}
+.msg-row { display: flex; }
+.msg-row.sent { justify-content: flex-end; }
+.msg-row.received { justify-content: flex-start; }
+.msg-bubble {
+    max-width: 75%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+.msg-sent { background: #0284c7; color: white; border-bottom-right-radius: 4px; }
+.msg-received { background: #334155; color: #f8fafc; border-bottom-left-radius: 4px; }
+.msg-system {
+    background: #1e3a5f;
+    color: #7dd3fc;
+    border: 1px dashed #38bdf8;
+    border-radius: 12px;
+    text-align: center;
+    max-width: 90%;
+    margin: 0 auto;
+    font-size: 13px;
+}
+.sender-name {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 3px;
+    font-weight: bold;
+}
+.input-control { display: flex; gap: 8px; }
+.input-control input {
+    flex: 1;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 12px;
+    color: white;
+    outline: none;
+    font-size: 14px;
+}
+.input-control input:focus { border-color: #0284c7; }
+.btn-send {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 0 20px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+.ai-thinking-panel {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #334155;
+}
+.panel-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #38bdf8;
+    margin-bottom: 8px;
+}
+.ai-controls {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.ai-controls select, .ai-controls input {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 7px;
+    color: white;
+    outline: none;
+    font-size: 13px;
+}
+.btn-ai {
+    background: #8b5cf6;
+    color: white;
+    border: none;
+    padding: 9px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+.btn-ai:hover { background: #7c3aed; }
+.btn-ai:disabled { background: #4c1d95; cursor: not-allowed; opacity: 0.7; }
+.ai-draft-area {
+    width: 100%;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px;
+    color: white;
+    resize: none;
+    font-size: 13px;
+}
+.thinking-status {
+    font-size: 12px;
+    color: #a78bfa;
+    margin-bottom: 6px;
+    display: none;
+}
+.thinking-status.active { display: block; }
+.no-user-selected {
+    text-align: center;
+    color: #64748b;
+    margin-top: 40px;
+    font-size: 15px;
+}
+.persona-display {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-left: 8px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="auth-container">
+    <div class="auth-title">🛡️ เข้าสู่ระบบ CyberSafe</div>
+    <div class="form-group">
+        <label>ชื่อผู้ใช้งาน</label>
+        <input type="text" id="loginUsername" placeholder="ชื่อที่เคยสร้างไว้">
+    </div>
+    <div class="form-group">
+        <label>รหัสผ่าน</label>
+        <input type="password" id="loginPassword" placeholder="รหัสผ่าน">
+    </div>
+    <button class="btn-login" onclick="handleLogin()">เข้าสู่ระบบ</button>
+    <button class="btn-switch" onclick="showRegister()">ยังไม่มีบัญชี? สร้างบัญชีใหม่</button>
+    <div id="loginError" class="error-msg hidden"></div>
+</div>
+
+<!-- REGISTER -->
+<div id="registerScreen" class="auth-container hidden">
+    <div class="auth-title">✨ สร้างบัญชีใหม่</div>
+    <div class="form-group">
+        <label>ชื่อผู้ใช้งาน</label>
+        <input type="text" id="regUsername" placeholder="ตั้งชื่อผู้ใช้">
+    </div>
+    <div class="form-group">
+        <label>รหัสผ่าน</label>
+        <input type="password" id="regPassword" placeholder="ตั้งรหัสผ่าน">
+    </div>
+    <div class="form-group">
+        <label>เลือกบทบาท</label>
+        <div class="role-cards">
+            <div class="role-card" id="roleUser" onclick="selectRole('user')">
+                <div class="icon">🙋</div>
+                <div class="label">คนถาม</div>
+                <div class="desc">ผู้ใช้งานทั่วไป<br>ส่งข้อความขอความช่วยเหลือ</div>
+            </div>
+            <div class="role-card" id="roleStaff" onclick="selectRole('staff')">
+                <div class="icon">🛡️</div>
+                <div class="label">คนตอบ</div>
+                <div class="desc">เจ้าหน้าที่<br>ตอบกลับและใช้ AI</div>
+            </div>
+        </div>
+    </div>
+    <button class="btn-register" onclick="handleRegister()">สร้างบัญชี</button>
+    <button class="btn-switch" onclick="showLogin()">มีบัญชีแล้ว? เข้าสู่ระบบ</button>
+    <div id="regError" class="error-msg hidden"></div>
+    <div id="regSuccess" class="success-msg hidden"></div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" class="app-container hidden">
+    <header>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <span style="font-weight:bold; font-size:16px;">🛡️ CyberSafe</span>
+            <span id="userRoleBadge" class="user-badge">Role</span>
+
+            <!-- เมนูเลือกผู้ใช้ (Staff) -->
+            <div id="userSelectorBox" class="user-selector hidden">
+                <label>เลือกผู้ใช้:</label>
+                <select id="userSelect" onchange="onUserSelectChange()">
+                    <option value="">-- เลือกผู้ใช้ --</option>
+                </select>
+            </div>
+
+            <!-- เมนูเลือกตัวละคร (คนถาม) -->
+            <div id="personaSelectorBox" class="persona-selector hidden">
+                <label>ตัวละคร:</label>
+                <select id="userPersonaSelect" onchange="onUserPersonaChange()">
+                    <option value="spiderman">🕷️ Spider-Man</option>
+                    <option value="friend">🫂 เพื่อนสนิท</option>
+                    <option value="detective">🕵️ นักสืบไซเบอร์</option>
+                </select>
+            </div>
+
+            <!-- แสดงตัวละครที่ผู้ใช้เลือก (ฝั่ง Staff) -->
+            <span id="currentPersonaDisplay" class="persona-display hidden"></span>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>
+    </header>
+
+    <div class="chat-viewport">
+        <div id="messageList" class="messages-list"></div>
+
+        <div id="staffAIPanel" class="ai-thinking-panel hidden">
+            <div class="panel-title">🧠 AI ตัวละคร <span id="aiPersonaLabel" style="color:#a78bfa;"></span></div>
+            <div class="ai-controls">
+                <input type="text" id="staffIntent" placeholder="ประเด็นที่อยากให้ตัวละครพูดถึง..." style="grid-column: 1 / -1;">
+            </div>
+            <button class="btn-ai" id="btnGenerateAI" onclick="generateAIResponse()">✨ ให้ตัวละครคิดและพูด</button>
+            <div id="thinkingStatus" class="thinking-status">🧠 กำลังคิด...</div>
+            <textarea id="aiDraftOutput" class="ai-draft-area" rows="4" placeholder="คำพูดของตัวละคร..."></textarea>
+        </div>
+
+        <div class="input-control">
+            <input type="text" id="chatInputText" placeholder="พิมพ์ข้อความ..." onkeydown="if(event.key==='Enter') sendMessage()">
+            <button class="btn-send" onclick="sendMessage()">ส่ง</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentUser = null;
+let selectedUserId = null;
+let selectedRole = null;
+
+const memoryStore = {
+    accounts: {},
+    conversations: {}
+};
+
+function isLocalStorageAvailable() {
+    try {
+        const t = '__t__';
+        localStorage.setItem(t, t);
+        localStorage.removeItem(t);
+        return true;
+    } catch (e) { return false; }
+}
+const canUseLS = isLocalStorageAvailable();
+
+function loadAccounts() {
+    if (canUseLS) {
+        try {
+            const raw = localStorage.getItem('cybersafe_accounts');
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+    }
+    return memoryStore.accounts;
+}
+function saveAccounts(data) {
+    memoryStore.accounts = data;
+    if (canUseLS) {
+        try { localStorage.setItem('cybersafe_accounts', JSON.stringify(data)); } catch (e) {}
+    }
+}
+
+function loadAllData() {
+    if (canUseLS) {
+        try {
+            const raw = localStorage.getItem('cybersafe_multi');
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+    }
+    return memoryStore.conversations;
+}
+function saveAllData(data) {
+    memoryStore.conversations = data;
+    if (canUseLS) {
+        try { localStorage.setItem('cybersafe_multi', JSON.stringify(data)); } catch (e) {}
+    }
+    notifyTabs();
+}
+function notifyTabs() {
+    try { if (window.bc) window.bc.postMessage({ type: 'UPDATE' }); } catch (e) {}
+}
+try {
+    window.bc = new BroadcastChannel('cybersafe_multi_channel');
+    window.bc.onmessage = () => {
+        refreshUserList();
+        renderMessages();
+        updatePersonaUI();
+    };
+} catch (e) { window.bc = null; }
+
+function getConv(userId) {
+    const all = loadAllData();
+    if (!all[userId]) {
+        all[userId] = { messages: [], persona: 'spiderman' }; // default persona
+        saveAllData(all);
+    }
+    // เผื่อข้อมูลเก่ายังไม่มี persona
+    if (!all[userId].persona) {
+        all[userId].persona = 'spiderman';
+        saveAllData(all);
+    }
+    return all[userId];
+}
+function saveConv(userId, conv) {
+    const all = loadAllData();
+    all[userId] = conv;
+    saveAllData(all);
+}
+function getActiveUsers() {
+    const all = loadAllData();
+    return Object.keys(all).filter(uid => all[uid].messages.some(m => m.role === 'user'));
+}
+
+// Auth
+function showLogin() {
+    document.getElementById('registerScreen').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('regError').classList.add('hidden');
+    document.getElementById('regSuccess').classList.add('hidden');
+}
+function showRegister() {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('registerScreen').classList.remove('hidden');
+    document.getElementById('loginError').classList.add('hidden');
+    selectedRole = null;
+    document.getElementById('roleUser').classList.remove('selected');
+    document.getElementById('roleStaff').classList.remove('selected');
+}
+function selectRole(role) {
+    selectedRole = role;
+    document.getElementById('roleUser').classList.toggle('selected', role === 'user');
+    document.getElementById('roleStaff').classList.toggle('selected', role === 'staff');
+}
+
+function handleRegister() {
+    const username = document.getElementById('regUsername').value.trim();
+    const password = document.getElementById('regPassword').value.trim();
+    const err = document.getElementById('regError');
+    const success = document.getElementById('regSuccess');
+    err.classList.add('hidden');
+    success.classList.add('hidden');
+
+    if (!username || !password) {
+        err.textContent = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน';
+        err.classList.remove('hidden');
+        return;
+    }
+    if (!selectedRole) {
+        err.textContent = 'กรุณาเลือกบทบาท (คนถาม หรือ คนตอบ)';
+        err.classList.remove('hidden');
+        return;
+    }
+    if (username.length < 2) {
+        err.textContent = 'ชื่อผู้ใช้สั้นเกินไป';
+        err.classList.remove('hidden');
+        return;
+    }
+
+    const accounts = loadAccounts();
+    if (accounts[username]) {
+        err.textContent = 'ชื่อผู้ใช้นี้มีคนใช้แล้ว';
+        err.classList.remove('hidden');
+        return;
+    }
+
+    accounts[username] = { password, role: selectedRole };
+    saveAccounts(accounts);
+
+    success.textContent = 'สร้างบัญชีสำเร็จ! กำลังไปหน้าเข้าสู่ระบบ...';
+    success.classList.remove('hidden');
+    setTimeout(() => {
+        document.getElementById('loginUsername').value = username;
+        document.getElementById('loginPassword').value = '';
+        showLogin();
+    }, 1000);
+}
+
+function handleLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+    const err = document.getElementById('loginError');
+    err.classList.add('hidden');
+
+    if (!username || !password) {
+        err.textContent = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน';
+        err.classList.remove('hidden');
+        return;
+    }
+
+    const accounts = loadAccounts();
+    const acc = accounts[username];
+    if (!acc || acc.password !== password) {
+        err.textContent = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+        err.classList.remove('hidden');
+        return;
+    }
+
+    currentUser = { name: username, role: acc.role };
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.remove('hidden');
+    setupWorkspace();
+}
+
+function handleLogout() {
+    currentUser = null;
+    selectedUserId = null;
+    document.getElementById('appScreen').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('loginPassword').value = '';
+}
+
+// User selector (Staff)
+function refreshUserList() {
+    if (!currentUser || currentUser.role !== 'staff') return;
+    const select = document.getElementById('userSelect');
+    const users = getActiveUsers();
+    const currentVal = select.value;
+
+    select.innerHTML = '<option value="">-- เลือกผู้ใช้ --</option>';
+    users.forEach(uid => {
+        const opt = document.createElement('option');
+        opt.value = uid;
+        opt.textContent = uid;
+        select.appendChild(opt);
+    });
+
+    if (currentVal && users.includes(currentVal)) {
+        select.value = currentVal;
+        selectedUserId = currentVal;
+    } else if (users.length === 1) {
+        select.value = users[0];
+        selectedUserId = users[0];
+    } else {
+        selectedUserId = select.value || null;
+    }
+    updatePersonaUI();
+}
+function onUserSelectChange() {
+    selectedUserId = document.getElementById('userSelect').value || null;
+    renderMessages();
+    updatePersonaUI();
+}
+
+// Persona selector (คนถาม)
+function onUserPersonaChange() {
+    if (currentUser.role !== 'user') return;
+    const persona = document.getElementById('userPersonaSelect').value;
+    const conv = getConv(currentUser.name);
+    conv.persona = persona;
+    saveConv(currentUser.name, conv);
+    updatePersonaUI();
+}
+
+function updatePersonaUI() {
+    const personaNames = {
+        spiderman: '🕷️ Spider-Man',
+        friend: '🫂 เพื่อนสนิท',
+        detective: '🕵️ นักสืบไซเบอร์'
+    };
+
+    if (currentUser.role === 'user') {
+        const conv = getConv(currentUser.name);
+        document.getElementById('userPersonaSelect').value = conv.persona || 'spiderman';
+    }
+
+    if (currentUser.role === 'staff' && selectedUserId) {
+        const conv = getConv(selectedUserId);
+        const p = conv.persona || 'spiderman';
+        document.getElementById('currentPersonaDisplay').textContent = `ตัวละคร: ${personaNames[p]}`;
+        document.getElementById('currentPersonaDisplay').classList.remove('hidden');
+        document.getElementById('aiPersonaLabel').textContent = `(${personaNames[p]})`;
+    } else {
+        document.getElementById('currentPersonaDisplay').classList.add('hidden');
+        document.getElementById('aiPersonaLabel').textContent = '';
+    }
+}
+
+// AI
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+const personaEngine = {
+    spiderman: {
+        thinking: ["🕷️ กำลังคิดคำตอบ...", "🕷️ สไปดี้เซนส์สั่น...", "🕷️ โหนใยเข้าสมอง..."],
+        speak(analysis, intent) {
+            const { category, originalText } = analysis;
+            const userWords = (originalText || "").trim();
+            let lines = [];
+            lines.push(pick(["เฮ้ย! สไปดี้มาแล้วเพื่อน!", "ฟิ้วว~ โหนใยมาถึงแล้ว!", "ใจเย็นๆ นะ! เพื่อนบ้านคนนี้พร้อมช่วย!", "สูดหายใจเข้าลึกๆ... สไปดี้อยู่นี่แล้ว!"]));
+            lines.push("");
+            if (userWords) {
+                const short = userWords.length > 50 ? userWords.slice(0,50)+"..." : userWords;
+                lines.push(pick([`ที่ได้ยินมาว่า "${short}" — สไปดี้เข้าใจแล้วนะ`, `เพื่อนบอกว่า "${short}" ใช่ไหม? สไปดี้ฟังอยู่`, `เรื่อง "${short}" มันหนักนะเพื่อน`]));
+                lines.push("");
+            }
+            if (intent) lines.push(pick([`จากที่เพื่อนเล่ามา สไปดี้คิดว่า ${intent}`, `โอเค ฟังนะ... ${intent}`, `เพื่อนบ้านคนนี้ขอแนะนำ: ${intent}`]));
+            else {
+                if (category === "danger") lines.push("เรื่องนี้ซีเรียส! ห้ามโอนเงิน แคปหลักฐาน แล้วโทร 1441 ทันที!");
+                else if (category === "bully") lines.push("ใช้สูตร STOP: หยุดตอบโต้ → แคปจอ → บล็อก → รายงาน");
+                else if (category === "distress") lines.push("ถ้าใจหนักมาก โทร 1323 ได้เลยนะเพื่อน");
+                else lines.push("เล่าเพิ่มได้เลย เพื่อนบ้านคนนี้พร้อมช่วย!");
+            }
+            lines.push(pick(["\nนายทำได้แน่ สไปดี้การันตี!", "\nเชื่อใจเพื่อนบ้านคนนี้ได้เลย!", "\nลุยไปด้วยกันนะเพื่อน!"]));
+            return lines.join("\n");
+        }
+    },
+    friend: {
+        thinking: ["🫂 กำลังคิดคำปลอบใจ...", "🫂 นั่งข้างๆ เธอแล้ว...", "🫂 เป็นห่วงเธอจัง..."],
+        speak(analysis, intent) {
+            const { category, originalText } = analysis;
+            const userWords = (originalText || "").trim();
+            let lines = [];
+            lines.push(pick(["เธอ... ใจเย็นๆ นะ เราอยู่ตรงนี้เสมอ", "กอดๆ นะเธอ นั่งพักก่อน", "ไม่ร้องนะคนเก่ง เราอยู่นี่แล้ว", "มา นั่งข้างๆ เราสิ"]));
+            lines.push("");
+            if (userWords) {
+                const short = userWords.length > 45 ? userWords.slice(0,45)+"..." : userWords;
+                lines.push(pick([`เราได้ยินที่เธอบอกว่า "${short}" นะ เราเข้าใจ`, `เธอเล่าว่า "${short}" ใช่ไหม? เราฟังอยู่`, `จากที่เธอบอก "${short}" ... เราเป็นห่วงนะ`]));
+                lines.push("");
+            }
+            if (intent) lines.push(pick([`จากที่เธอเล่ามา เราอยากให้เธอลอง: ${intent}`, `ฟังเรานะคนเก่ง... ${intent}`, `เราคิดว่า ${intent} นะ`]));
+            else {
+                if (category === "danger") lines.push("อย่าไปยอมตามคำขู่เด็ดขาด นะ แคปจอไว้ แล้วแจ้ง 1441 เลย");
+                else if (category === "bully") lines.push("อย่าไปใส่ใจคำพูดใจร้ายเลย บล็อกมันซะ แล้วเก็บหลักฐานไว้");
+                else if (category === "distress") lines.push("ถ้าไม่ไหวจริงๆ โทร 1323 นะเธอ");
+                else lines.push("ระบายมาได้เลยนะ เราพร้อมฟัง");
+            }
+            lines.push(pick(["\nเราจะผ่านมันไปด้วยกันนะ", "\nมีเราอยู่ตรงนี้เสมอ", "\nรักและเป็นห่วงเธอนะ"]));
+            return lines.join("\n");
+        }
+    },
+    detective: {
+        thinking: ["🕵️ กำลังวิเคราะห์ข้อมูล...", "🕵️ ประมวลผลคำให้การ...", "🕵️ จัดลำดับขั้นตอน..."],
+        speak(analysis, intent) {
+            const { category, originalText } = analysis;
+            const userWords = (originalText || "").trim();
+            let lines = [];
+            lines.push(pick(["สายสืบไซเบอร์รับทราบแล้วครับ ตั้งสติก่อน", "ผมประมวลผลข้อมูลแล้วครับ", "ไม่ต้องตกใจครับ เจ้าหน้าที่พร้อมช่วยเหลือ"]));
+            lines.push("");
+            if (userWords) {
+                const short = userWords.length > 45 ? userWords.slice(0,45)+"..." : userWords;
+                lines.push(`จากข้อความที่ได้รับ: "${short}"`);
+                lines.push("");
+            }
+            if (intent) lines.push(`แนวทางที่แนะนำ: ${intent}`);
+            else {
+                if (category === "danger") lines.push("เข้าข่ายข่มขู่/อาชญากรรมไซเบอร์\n1. ห้ามโอนเงิน\n2. เก็บหลักฐาน\n3. แจ้ง 1441");
+                else if (category === "bully") lines.push("ใช้หลัก STOP: หยุดตอบโต้ → เก็บหลักฐาน → บล็อก → รายงาน");
+                else if (category === "distress") lines.push("แนะนำติดต่อสายด่วนสุขภาพจิต 1323");
+                else lines.push("โปรดให้รายละเอียดเพิ่มเติมเพื่อวิเคราะห์ต่อครับ");
+            }
+            lines.push(pick(["\nทุกปัญหามีแนวทางแก้ไขครับ", "\nพร้อมให้คำแนะนำเพิ่มเติมเสมอครับ"]));
+            return lines.join("\n");
+        }
+    }
+};
+
+function analyzeContext(text) {
+    const t = (text || "").toLowerCase();
+    let category = "general";
+    if (t.match(/คลิป|รูป|ประจาน|ขู่|เงิน|แบล็กเมล์|ข่มขู่/)) category = "danger";
+    else if (t.match(/ด่า|ล้อ|บูลลี่|นินทา|แซว|เกลียด|กลั่นแกล้ง/)) category = "bully";
+    else if (t.match(/ไม่ไหว|ตาย|เครียด|ดิ่ง|เศร้า|ท้อ|สิ้นหวัง|ทุกข์/)) category = "distress";
+    return { category, originalText: text };
+}
+
+function generateAIResponse() {
+    if (currentUser.role !== 'staff' || !selectedUserId) {
+        alert("กรุณาเลือกผู้ใช้ก่อน");
+        return;
+    }
+    const conv = getConv(selectedUserId);
+    const userMsgs = conv.messages.filter(m => m.role === 'user');
+    if (!userMsgs.length) { alert("ผู้ใช้นี้ยังไม่มีข้อความ"); return; }
+
+    // ใช้ persona ที่ผู้ใช้เลือกไว้
+    const personaKey = conv.persona || 'spiderman';
+    const persona = personaEngine[personaKey];
+    if (!persona) return;
+
+    const btn = document.getElementById("btnGenerateAI");
+    const statusEl = document.getElementById("thinkingStatus");
+    const draftEl = document.getElementById("aiDraftOutput");
+    const intent = document.getElementById("staffIntent").value.trim();
+    const latest = userMsgs[userMsgs.length - 1].text;
+
+    btn.disabled = true;
+    statusEl.classList.add("active");
+    statusEl.textContent = pick(persona.thinking);
+
+    setTimeout(() => {
+        draftEl.value = persona.speak(analyzeContext(latest), intent);
+        statusEl.classList.remove("active");
+        btn.disabled = false;
+    }, 900 + Math.random() * 700);
+}
+
+function setupWorkspace() {
+    const badge = document.getElementById("userRoleBadge");
+    const staffPanel = document.getElementById("staffAIPanel");
+    const selectorBox = document.getElementById("userSelectorBox");
+    const personaBox = document.getElementById("personaSelectorBox");
+
+    if (currentUser.role === "staff") {
+        badge.innerText = `คนตอบ: ${currentUser.name}`;
+        staffPanel.classList.remove("hidden");
+        selectorBox.classList.remove("hidden");
+        personaBox.classList.add("hidden");
+        refreshUserList();
+    } else {
+        badge.innerText = `คนถาม: ${currentUser.name}`;
+        staffPanel.classList.add("hidden");
+        selectorBox.classList.add("hidden");
+        personaBox.classList.remove("hidden");
+        selectedUserId = currentUser.name;
+    }
+    renderMessages();
+    updatePersonaUI();
+}
+
+function renderMessages() {
+    const list = document.getElementById("messageList");
+    let targetId = currentUser.role === "staff" ? selectedUserId : currentUser.name;
+
+    if (currentUser.role === "staff" && !targetId) {
+        list.innerHTML = `<div class="no-user-selected">👈 กรุณาเลือกผู้ใช้จากเมนูด้านบน<br>เพื่อดูและตอบข้อความ</div>`;
+        return;
+    }
+
+    const conv = getConv(targetId);
+    const html = conv.messages.map(msg => {
+        if (msg.role === 'system') {
+            return `<div class="msg-row" style="justify-content:center;">
+                <div class="msg-bubble msg-system">${escapeHtml(msg.text)}</div>
+            </div>`;
+        }
+        const isSelf = msg.sender === currentUser.name;
+        return `<div class="msg-row ${isSelf ? 'sent' : 'received'}">
+            <div>
+                <div class="sender-name" style="text-align:${isSelf?'right':'left'}">${msg.sender}</div>
+                <div class="msg-bubble ${isSelf ? 'msg-sent' : 'msg-received'}">${escapeHtml(msg.text)}</div>
+            </div>
+        </div>`;
+    }).join("");
+
+    list.innerHTML = html || `<div style="text-align:center;color:#64748b;margin-top:30px;">ยังไม่มีข้อความ</div>`;
+    list.scrollTop = list.scrollHeight;
+}
+
+function sendMessage() {
+    const input = document.getElementById("chatInputText");
+    const draft = document.getElementById("aiDraftOutput");
+    let text = input.value.trim();
+
+    if (!text && currentUser.role === "staff" && draft && draft.value.trim()) {
+        text = draft.value.trim();
+        draft.value = "";
+    }
+    if (!text) return;
+
+    let targetId;
+    if (currentUser.role === "user") {
+        targetId = currentUser.name;
+    } else {
+        targetId = selectedUserId;
+        if (!targetId) { alert("กรุณาเลือกผู้ใช้ก่อนส่งข้อความ"); return; }
+    }
+
+    const conv = getConv(targetId);
+    conv.messages.push({
+        sender: currentUser.name,
+        role: currentUser.role,
+        text: text,
+        timestamp: new Date().toISOString()
+    });
+    saveConv(targetId, conv);
+    input.value = "";
+
+    if (currentUser.role === "staff") refreshUserList();
+    renderMessages();
+    updatePersonaUI();
+}
+
+function escapeHtml(t) {
+    return String(t)
+        .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;").replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+}
+</script>
+</body>
+</html>
